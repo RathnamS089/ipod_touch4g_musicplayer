@@ -1,0 +1,9 @@
+Package: dev.ipod.music
+Name: Music
+Version: 0.3.0
+Architecture: iphoneos-arm
+Description: Gapless music player for the iPod touch 4G with a modern library, Now Playing, landscape Cover Flow and music videos. Plays your iMazing/iTunes library, ALAC included, with a 10-band EQ.
+Maintainer: you
+Author: you
+Section: Multimedia
+Depends: firmware (>= 6.0)

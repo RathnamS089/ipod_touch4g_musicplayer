@@ -1,0 +1,13 @@
+# Theos build output
+.theos/
+packages/
+build/
+obj/
+*.deb
+
+# Editors and OS
+.DS_Store
+*.swp
+.vscode/
+.idea/
+__pycache__/

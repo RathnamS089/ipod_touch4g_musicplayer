@@ -89,6 +89,14 @@ bash tools/to-m4v.sh -o ~/ipod-videos ~/Videos/* # or into one folder
 
 It scales down to fit 1280x720, caps the frame rate at 30, and encodes H.264 Main 3.1 with AAC stereo at 160 kbps. Then add the .m4v files in iMazing (or iTunes) and set their kind to **Music Video**, so they show up under Music Videos in the app rather than in Apple's Videos app.
 
+## Download (no build needed)
+
+A prebuilt `.deb` is attached to each [GitHub release](https://github.com/RathnamS089/ipod_touch4g_musicplayer/releases/latest). Grab `dev.ipod.music_<version>_iphoneos-arm.deb`, do [3. Prepare the iPod](#3-prepare-the-ipod-one-time) once, then install it as in [4. Install](#4-install) under **By hand**. Only build it yourself if you want to change the code.
+
+| Release | iOS | Arch | Signing | Device-tested |
+|---|---|---|---|---|
+| [v0.3.0](https://github.com/RathnamS089/ipod_touch4g_musicplayer/releases/tag/v0.3.0) | 6.0+ (made for 6.1.6) | armv7 | ldid fakesign, SHA-1 | Not yet |
+
 ## 1. Toolchain on Linux (one-time)
 
 ```bash
@@ -109,6 +117,12 @@ curl -L https://github.com/theos/sdks/releases/latest/download/iPhoneOS10.3.sdk.
 echo 'export THEOS=~/theos' >> ~/.bashrc
 ```
 
+**On a Mac**, current Xcode can't build armv7, so run the steps above in an Ubuntu container instead (Docker Desktop or OrbStack). On Apple Silicon use `iOSToolchain-aarch64.tar.xz` in place of the x86_64 one, add `xz-utils` to the `apt install`, and share the repo into the container:
+
+```bash
+docker run -it --rm -v "$PWD":/src ubuntu:22.04 bash   # then run the steps above, and `cd /src` to build
+```
+
 Two SDK quirks are already handled in the `Makefile`:
 - Theos' 9.3 SDK fails to link on Linux (it's missing `liblaunch`), so the project uses **10.3**.
 - The 10.3 stubs leave out `memcpy` and `memset`, so the Makefile tells the linker to resolve those two at runtime (`-Wl,-U,_memcpy -Wl,-U,_memset`). On the iPod they come from libSystem as usual.
@@ -116,7 +130,7 @@ Two SDK quirks are already handled in the `Makefile`:
 ## 2. Build
 
 ```bash
-cd ipod-player
+cd ipod_touch4g_musicplayer
 make                     # debug build
 make package FINALPACKAGE=1   # release .deb in ./packages
 ```
@@ -152,11 +166,13 @@ export THEOS_DEVICE_IP=ipod     # the Host alias above, or the IP
 make package install FINALPACKAGE=1
 ```
 
-**By hand**, with the `.deb` that `make package` leaves in `packages/`:
+**By hand**, with the `.deb` from the [latest release](https://github.com/RathnamS089/ipod_touch4g_musicplayer/releases/latest) or the one `make package` leaves in `packages/`:
 ```bash
-scp packages/dev.ipod.music_0.3.0_iphoneos-arm.deb ipod:/tmp/
+scp -O packages/dev.ipod.music_0.3.0_iphoneos-arm.deb ipod:/tmp/
 ssh ipod 'dpkg -i /tmp/dev.ipod.music_0.3.0_iphoneos-arm.deb && su mobile -c uicache'
 ```
+
+`-O` makes `scp` use the old SCP protocol: newer OpenSSH clients default to SFTP, which iOS 6's OpenSSH may not offer.
 
 It appears on the home screen as **Music**, next to Apple's own Music app (it has its own bundle id, `dev.ipod.music`, and lives in `/Applications/MusicPlayer.app`, so the two never clash). Sync music with iMazing as usual, and it shows up right away.
 
